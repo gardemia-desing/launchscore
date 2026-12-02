@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Launchscore launch-readiness audit. Zero dependencies, Node >= 18.
-// Usage: node audit.mjs [repo-path] [--json] [--badge] [--no-write]
+// Usage: node audit.mjs [repo-path] [--json] [--badge] [--no-write] [--help]
 //   --badge  print only a Markdown shields.io badge with the score, for pasting into a README
 
 import { readFileSync, existsSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
@@ -12,6 +12,18 @@ const flags = new Set(args.filter((a) => a.startsWith("--")));
 const repo = resolve(args.find((a) => !a.startsWith("--")) ?? ".");
 const asJson = flags.has("--json");
 const write = !flags.has("--no-write");
+
+const KNOWN_FLAGS = ["--json", "--badge", "--no-write", "--help", "-h"];
+if (flags.has("--help") || args.includes("-h")) {
+  console.log("Usage: node audit.mjs [repo-path] [--json] [--badge] [--no-write]\n" +
+    "  --json      print the full result as JSON\n" +
+    "  --badge     print only a Markdown shields.io badge with the score\n" +
+    "  --no-write  do not write the report file into the repo");
+  process.exit(0);
+}
+for (const f of flags) {
+  if (!KNOWN_FLAGS.includes(f)) console.error(`Unknown flag ignored: ${f} (see --help)`);
+}
 
 if (!existsSync(repo)) {
   console.error(`Path not found: ${repo}`);
