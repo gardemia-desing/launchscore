@@ -12,6 +12,7 @@ Thanks for helping! Most useful contributions, in order:
 node skills/launchscore/scripts/audit.mjs .            # run on this repo
 node skills/launchscore/scripts/audit.mjs ../other --json --no-write
 node skills/launchscore/scripts/report.mjs .            # traffic report (needs gh + push access)
+node scripts/test.mjs                                   # smoke test: bundled examples score 21 and 96
 ```
 
 Keep the skill honest: no features that automate posting, voting, or star exchanges.
