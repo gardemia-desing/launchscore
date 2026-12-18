@@ -3,6 +3,10 @@
 ## Unreleased
 - `audit.mjs --help` prints usage; unknown flags now produce a warning instead of being silently ignored.
 - Added `.editorconfig` for consistent formatting.
+- Audit: a score with GitHub checks that could not run is marked *partial* and shows its coverage; `--strict` counts those checks as failed; `--badge` warns on a partial score.
+- Audit: a one-liner of 16–25 words is now a warning (it passed before), matching the ≤ 12–15 word advice.
+- New `scripts/report.mjs`: post-launch report from GitHub traffic (visitors vs. new stars per day, conversion, referrers, top pages, verdict) written to `launch/report.md`.
+- Channels: Hashnode, Zhihu and other Chinese developer communities (V2EX, Juejin), and a guide to localized posts (ES, PT, ZH, RU, JA).
 
 ## 2026-11-26
 - Audit: `--badge` flag and a red CI badge check.

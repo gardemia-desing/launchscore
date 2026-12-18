@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Launchscore launch-readiness audit. Zero dependencies, Node >= 18.
-// Usage: node audit.mjs [repo-path] [--json] [--badge] [--no-write] [--help]
-//   --badge  print only a Markdown shields.io badge with the score, for pasting into a README
+// Usage: node audit.mjs [repo-path] [--json] [--badge] [--strict] [--no-write] [--help]
+//   --badge   print only a Markdown shields.io badge with the score, for pasting into a README
+//   --strict  count GitHub checks that could not run (no gh / no remote) as failed
 
 import { readFileSync, existsSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname, basename, relative } from "node:path";
@@ -12,12 +13,14 @@ const flags = new Set(args.filter((a) => a.startsWith("--")));
 const repo = resolve(args.find((a) => !a.startsWith("--")) ?? ".");
 const asJson = flags.has("--json");
 const write = !flags.has("--no-write");
+const strict = flags.has("--strict");
 
-const KNOWN_FLAGS = ["--json", "--badge", "--no-write", "--help", "-h"];
+const KNOWN_FLAGS = ["--json", "--badge", "--strict", "--no-write", "--help", "-h"];
 if (flags.has("--help") || args.includes("-h")) {
-  console.log("Usage: node audit.mjs [repo-path] [--json] [--badge] [--no-write]\n" +
+  console.log("Usage: node audit.mjs [repo-path] [--json] [--badge] [--strict] [--no-write]\n" +
     "  --json      print the full result as JSON\n" +
     "  --badge     print only a Markdown shields.io badge with the score\n" +
+    "  --strict    count GitHub checks that could not run as failed\n" +
     "  --no-write  do not write the report file into the repo");
   process.exit(0);
 }
@@ -72,7 +75,9 @@ check("one_liner", 8, "Clear one-liner near the top", () => {
   if (!candidate) return { status: "fail", fix: "Add a bold one-liner (≤ 12 words) right under the title." };
   const plain = candidate.replace(/<[^>]*>/g, "").replace(/[*_`>]/g, "").replace(/\s+/g, " ").trim();
   const n = plain.split(/\s+/).length;
+  // ≤ 15 words passes; the advice is ≤ 12, with a little slack for names and punctuation.
   if (n > 25) return { status: "warn", score: 0.5, note: `${n} words: "${plain.slice(0, 80)}…"`, fix: "Cut the one-liner to ≤ 12–15 words." };
+  if (n > 15) return { status: "warn", score: 0.75, note: `${n} words: "${plain.slice(0, 80)}…"`, fix: "Tighten the one-liner to ≤ 12–15 words." };
   return { status: "pass", note: `"${plain.slice(0, 100)}"` };
 });
 
@@ -151,7 +156,7 @@ else {
   if (!gh) ghReason = "gh not installed/authenticated or repo not accessible";
 }
 const ghCheck = (id, weight, label, fn) =>
-  check(id, weight, label, () => (gh ? fn(gh) : { status: "skipped", note: ghReason }));
+  check(id, weight, label, () => (gh ? fn(gh) : { status: "skipped", unavailable: true, note: ghReason }));
 
 ghCheck("description", 5, "GitHub description set", (g) =>
   g.description ? { status: "pass", note: g.description } : { status: "fail", fix: `gh repo edit ${slug} --description "<one-liner>"` });
@@ -198,10 +203,18 @@ ghCheck("ci_badge", 4, "CI badge in README is green", () => {
 
 // ---------- score ----------
 const scoreOf = (c) => (c.status === "pass" ? 1 : c.status === "warn" ? (c.score ?? 0.5) : 0);
-const scored = checks.filter((c) => c.status !== "skipped");
+// A check skipped because it does not apply (e.g. no CI badge) never counts.
+// A check skipped because it could not run (no gh) is left out of the score by default,
+// but the coverage is reported, and --strict counts it as failed.
+const unavailable = checks.filter((c) => c.unavailable);
+const scored = checks.filter((c) => c.status !== "skipped" || (strict && c.unavailable));
 const maxW = scored.reduce((s, c) => s + c.weight, 0);
 const got = scored.reduce((s, c) => s + c.weight * scoreOf(c), 0);
 const score = maxW ? Math.round((got / maxW) * 100) : 0;
+const applicableW = checks.filter((c) => c.status !== "skipped" || c.unavailable).reduce((s, c) => s + c.weight, 0);
+const checkedW = checks.filter((c) => c.status !== "skipped").reduce((s, c) => s + c.weight, 0);
+const coverage = applicableW ? Math.round((checkedW / applicableW) * 100) : 100;
+const partial = !strict && unavailable.length > 0;
 const fixes = checks
   .filter((c) => c.status === "fail" || c.status === "warn")
   .sort((a, b) => b.weight * (1 - scoreOf(b)) - a.weight * (1 - scoreOf(a)))
@@ -211,6 +224,7 @@ const grade = score >= 90 ? "Ready to launch" : score >= 75 ? "Almost ready" : s
 const result = {
   // basename only: audit.json may be committed, so never store absolute local paths
   repo: basename(repo), github: slug ?? null, stars: gh?.stargazerCount ?? null, score, grade,
+  strict, partial, coverage,
   skipped: checks.filter((c) => c.status === "skipped").map((c) => c.id),
   checks, topFixes: fixes.slice(0, 5), generatedAt: new Date().toISOString(),
 };
@@ -225,6 +239,7 @@ const badgeColor = score >= 90 ? "brightgreen" : score >= 75 ? "green" : score >
 const badge = `![Launch Score](https://img.shields.io/badge/launch%20score-${score}%2F100-${badgeColor})`;
 
 if (flags.has("--badge")) {
+  if (partial) console.error(`Note: ${unavailable.length} GitHub check(s) could not run (${ghReason}); this badge covers ${coverage}% of the checks. Log in to gh or use --strict for a full score.`);
   console.log(badge);
 } else if (asJson) {
   console.log(JSON.stringify(result, null, 2));
@@ -234,7 +249,7 @@ if (flags.has("--badge")) {
   const icon = { pass: c(32, "✔"), warn: c(33, "▲"), fail: c(31, "✘"), skipped: c(90, "–") };
   const bar = (p) => "█".repeat(Math.round(p / 5)) + "░".repeat(20 - Math.round(p / 5));
   console.log(`\n  🚀 Launch Score\n`);
-  console.log(`  ${c(1, `${score}/100`)}  ${bar(score)}  ${grade}`);
+  console.log(`  ${c(1, `${score}/100`)}  ${bar(score)}  ${grade}${partial ? c(33, `  (partial: ${coverage}% of checks ran)`) : ""}`);
   console.log(`  ${relative(process.cwd(), repo) || basename(repo)}${slug ? `  (github.com/${slug}${gh ? `, ★ ${gh.stargazerCount}` : ""})` : ""}\n`);
   for (const ch of checks) {
     const note = ch.note ? c(90, `  ${ch.note}`) : "";
@@ -244,7 +259,8 @@ if (flags.has("--badge")) {
     console.log(`\n  Top fixes:`);
     fixes.slice(0, 5).forEach((f, i) => console.log(`  ${i + 1}. [+${f.impact}] ${f.fix}`));
   }
-  if (ghReason && result.skipped.length) console.log(c(90, `\n  Skipped GitHub checks (${ghReason}). Score is out of the checks that ran.`));
+  if (partial) console.log(c(33, `\n  Partial score: ${unavailable.length} GitHub check(s) could not run (${ghReason}).\n  It covers ${checkedW} of ${applicableW} pts (${coverage}%). Use --strict to count them as failed.`));
+  else if (strict && unavailable.length) console.log(c(90, `\n  Strict: ${unavailable.length} GitHub check(s) that could not run counted as failed (${ghReason}).`));
   console.log(c(90, `\n  README badge: ${badge}`));
   console.log("");
 }

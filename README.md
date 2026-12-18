@@ -51,7 +51,8 @@ Great projects die with 3 stars every day. Not because the code is bad — becau
 - **Know where you stand** — a 0–100 Launch Score with the exact fixes ranked by impact.
 - **A README that converts** — demo first, one-liner, 3-line quick start, honest comparison.
 - **Assets people share** — a scripted demo GIF and a 1280×640 social preview card.
-- **Posts that fit each channel** — Show HN with first comment, Reddit, X thread, Product Hunt, Lobsters, Habr, Zenn/Qiita — plus a FAQ for the skeptics.
+- **Posts that fit each channel** — Show HN with first comment, Reddit, X thread, Product Hunt, Lobsters, Habr, Zenn/Qiita, Hashnode, Zhihu, in the reader's own language where it fits — plus a FAQ for the skeptics.
+- **Know what worked** — after launch, a traffic report: visitors vs. stars, referrers, and whether to fix distribution or positioning.
 - **A launch-day plan** hour by hour, built around how GitHub Trending actually works.
 
 ## What it does
@@ -67,6 +68,10 @@ launchscore › 1. Audit         Launch Score + the fixes ranked by impact
           6. Posts         launch/posts/{hacker-news,reddit,x,habr}.md + launch/faq.md
           7. Plan          launch/plan.md — T-7 → launch hour by hour → T+7
                            re-audit: before → after score
+
+you › how did the launch go?
+
+launchscore › Report        launch/report.md — visitors vs stars, referrers, verdict
 ```
 
 Everything lands in a `launch/` folder you review. **Launchscore never posts, votes or submits anything for you.**
@@ -91,7 +96,7 @@ Everything lands in a `launch/` folder you review. **Launchscore never posts, vo
 
 Calibration: well-launched repos score high — [`sharkdp/bat`](https://github.com/sharkdp/bat) (61k★) scores **97**.
 
-17 checks across the README, repo files and GitHub metadata (description, topics, homepage, social preview, releases, good first issues, a red CI badge in the README). GitHub checks use the `gh` CLI if it's logged in and are skipped otherwise. Zero dependencies, Node ≥ 18.
+17 checks across the README, repo files and GitHub metadata (description, topics, homepage, social preview, releases, good first issues, a red CI badge in the README). GitHub checks use the `gh` CLI if it's logged in; otherwise they are skipped and the score is marked *partial* with how much of it ran (`--strict` counts them as failed instead). Zero dependencies, Node ≥ 18.
 
 Show your score in your own README: `node skills/launchscore/scripts/audit.mjs --badge` prints a ready-to-paste shields.io badge, like ![Launch Score](https://img.shields.io/badge/launch%20score-96%2F100-brightgreen).
 
@@ -111,11 +116,12 @@ Launchscore will not help you buy stars, trade stars, or ask people to upvote. T
 
 ## Roadmap
 
-- [ ] `launchscore badge` — Launch Score badge for your README
-- [ ] Post-launch report from GitHub traffic (referrers → what worked)
+- [x] `--badge` — Launch Score badge for your README
+- [x] Post-launch report from GitHub traffic (referrers → what worked)
 - [x] Lobsters, Zenn and Qiita
-- [ ] More channels: Hashnode, Zhihu
-- [ ] Localized posts (ES, PT, ZH, RU, JA)
+- [x] More channels: Hashnode, Zhihu
+- [x] Localized posts (ES, PT, ZH, RU, JA)
+- [ ] Product Hunt gallery images from the social preview template
 
 ## Contributing
 

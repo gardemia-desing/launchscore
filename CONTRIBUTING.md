@@ -11,6 +11,7 @@ Thanks for helping! Most useful contributions, in order:
 ```bash
 node skills/launchscore/scripts/audit.mjs .            # run on this repo
 node skills/launchscore/scripts/audit.mjs ../other --json --no-write
+node skills/launchscore/scripts/report.mjs .            # traffic report (needs gh + push access)
 ```
 
 Keep the skill honest: no features that automate posting, voting, or star exchanges.

@@ -38,6 +38,8 @@ Write `launch/plan.md` with concrete dates and times in the user's timezone.
 
 ## Metrics to watch
 
+`scripts/report.mjs` computes the traffic numbers below for the last 14 days and writes `launch/report.md`.
+
 - Stars/hour on launch day (star-history.com for the chart)
 - README → star conversion: GitHub *Insights → Traffic* (unique visitors vs. new stars). Healthy: 5–15%. Below 3% → the first screen isn't convincing; iterate on the README and demo.
 - Referrers in *Insights → Traffic* show which channel actually worked — double down there next time.

@@ -1,6 +1,6 @@
 ---
 name: launchscore
-description: Prepare and launch an open-source repository so people actually discover and star it. Use when the user wants to launch, promote, publish, "get stars", go viral, post to Hacker News / Reddit / X / Product Hunt / Lobsters / Habr / Zenn / Qiita, improve a README for conversion, make a demo GIF or social preview image, or asks "why does nobody star my repo?". Scores launch readiness, rewrites the README, produces visual assets, sets repo metadata, and writes channel-native launch posts plus a launch-day plan.
+description: Prepare and launch an open-source repository so people actually discover and star it. Use when the user wants to launch, promote, publish, "get stars", go viral, post to Hacker News / Reddit / X / Product Hunt / Lobsters / Habr / Zenn / Qiita / Hashnode / Zhihu (also in other languages), check how a launch went from GitHub traffic, improve a README for conversion, make a demo GIF or social preview image, or asks "why does nobody star my repo?". Scores launch readiness, rewrites the README, produces visual assets, sets repo metadata, and writes channel-native launch posts plus a launch-day plan.
 ---
 
 # Launchscore — launch a repo so it gets discovered
@@ -32,9 +32,9 @@ node <this-skill-dir>/scripts/audit.mjs <repo-path>
 
 It prints a **Launch Score /100** with a per-check breakdown and writes `launch/audit.json`. Show the user the score and the top 3 fixes. Re-run it at the end to show the improvement — the before/after is motivating and shareable.
 
-If `gh` is authenticated and the repo has a GitHub remote, the script also checks description, topics, homepage, social preview, releases, good first issues and whether a GitHub Actions badge in the README is red. If not, those checks are marked `skipped`, not failed.
+If `gh` is authenticated and the repo has a GitHub remote, the script also checks description, topics, homepage, social preview, releases, good first issues and whether a GitHub Actions badge in the README is red. If not, those checks are marked `skipped`, not failed, and the score is flagged **partial** with the share of checks that ran. Tell the user the score is partial and why; `--strict` counts the checks that could not run as failed.
 
-`--badge` prints only a Markdown shields.io badge with the score; offer it once the score is 75 or higher.
+`--badge` prints only a Markdown shields.io badge with the score; offer it once the score is 75 or higher, and only from a full (not partial) score.
 
 ### Phase 2 — Positioning
 
@@ -87,12 +87,24 @@ Load `references/channels.md`. For each channel that fits the project's audience
 - Disclose that the poster is the author
 - Include a prepared **first comment** where the channel expects one (HN, Product Hunt, Reddit)
 
+If the project fits readers in another language (RU, JA, ZH, ES, PT), add localized posts as described in the *Localized posts* section of `references/channels.md`: written natively for that community, saved as `launch/posts/<channel>.<lang>.md`, and flagged for a native speaker's review before posting.
+
 Also write `launch/faq.md`: the 8–10 skeptical questions commenters will ask ("why not just use X?", "is this secure?", "what's the license?", "does it phone home?") with honest short answers. Answering fast in the first hours matters more than the post itself.
 
 ### Phase 7 — Launch plan
 
 Load `references/launch-plan.md` and write `launch/plan.md`: T-7 days → launch day hour by hour (in the user's timezone — ask or infer) → T+7 days, including the second-wave plan (next release = next launch). Finish by re-running the audit and showing before → after score.
 
+### After the launch — traffic report
+
+When the user comes back after launching ("how did the launch go?", "what worked?"), run:
+
+```bash
+node <this-skill-dir>/scripts/report.mjs <repo-path>
+```
+
+It reads the last 14 days of GitHub traffic (needs `gh` logged in with push access) and writes `launch/report.md`: visitors vs new stars per day, visitor → star conversion, referrers and a verdict — *distribution problem* (few visitors) or *positioning problem* (visitors don't star). Turn the verdict into the next steps with `references/launch-plan.md` (*If it flops*). GitHub keeps traffic for only 14 days, so suggest running it within two weeks of launch day.
+
 ## Final message to the user
 
-End with: the before → after Launch Score, the list of files in `launch/`, the 3 things only the user can do (upload social preview, publish posts, be online to answer comments), and the recommended launch slot.
+End with: the before → after Launch Score, the list of files in `launch/`, the 3 things only the user can do (upload social preview, publish posts, be online to answer comments), the recommended launch slot, and a reminder to ask for the traffic report within 14 days of launching.
