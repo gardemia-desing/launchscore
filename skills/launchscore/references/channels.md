@@ -77,10 +77,45 @@ Article platforms for technical knowledge, not link boards. Sources: [Qiita comm
 - **AI-written text:** allowed on both, but verify it before posting; Zenn asks not to mass-produce articles, and its terms list machine-generated text and repeated identical posts as spam. Write the article in Japanese for these readers (or have a native speaker review it) rather than pasting a translated README.
 - **Tags (Qiita):** tags make articles findable; you can add versions, e.g. `Ruby:2.2`.
 
-## dev.to / Medium / Hashnode / LinkedIn
+## dev.to / Medium / LinkedIn
 
 - Cross-post a tutorial-style article ("How to do X with Y") a few days after the main launch to extend the tail.
 - LinkedIn: story format, short lines, one image/video, link in the post text.
+
+## Hashnode
+
+A developer blogging platform: each author has their own blog (custom domain possible), and posts also show up in Hashnode's feed by tag.
+
+- **Format:** a tutorial or build log, like dev.to — "How I built X", "Doing Y with X in 5 minutes". Code blocks, a GIF near the top, the repo link in the intro and at the end.
+- **Tags drive discovery:** pick the specific tags that fit (language, framework, `open-source`) rather than only broad ones.
+- **Cross-posting:** if the article first appeared elsewhere, set the canonical URL to the original so search engines don't treat it as a duplicate.
+- **When:** week 1–2, after the main launch, as part of the long tail. Not a launch-day channel.
+
+## Zhihu 知乎 and other Chinese developer communities
+
+Zhihu is a Q&A site with long-form articles (专栏). Chinese-speaking developers also gather on V2EX, Juejin 掘金 and others; check each site's current rules before posting.
+
+- **Answer, don't announce.** On Zhihu the natural fit is a detailed answer to an existing question your tool genuinely helps with ("有哪些好用的 … 工具？"), or a technical 专栏 article. Disclose that you are the author. A bare ad gets folded or reported.
+- **Write in Chinese for these readers** (or have a native speaker review it); don't paste a machine-translated README. Use simplified Chinese for mainland readers.
+- **Access:** GitHub can be slow or unreliable from mainland China. Make the install command work without extra steps where you can (npm/pip mirrors work), and show the demo GIF inline in the post rather than only linking to GitHub.
+- **V2EX:** projects are shared in the 分享创造 node; keep it short, personal and honest, and stay to answer replies.
+- **Juejin 掘金:** a technical article platform, similar in spirit to Zenn/Qiita — the internals-focused article does best.
+
+---
+
+## Localized posts (ES, PT, ZH, RU, JA)
+
+Posting in a reader's own language reaches communities that never see English HN/Reddit. Do it only where the project makes sense for that audience, and do it properly:
+
+- **Write natively, don't translate the English post.** Each community has its own norms (see Habr, Zenn/Qiita, Zhihu above). Reuse the facts, not the text. If the agent writes it, the user should have a native speaker read it before posting.
+- **Localize the hook, keep the commands.** Translate the problem and the story; keep install commands, flags and code in English exactly as they work.
+- **Where to go:**
+  - **RU** — Habr article, Telegram channels (see above).
+  - **JA** — Zenn / Qiita article (see above).
+  - **ZH** — Zhihu, V2EX, Juejin (see above).
+  - **ES / PT** — dev.to and Hashnode posts written in the language (tag them in that language too), local Telegram/Discord communities, and, for Brazil, TabNews. Language subreddits exist but check their self-promotion rules first.
+- **Write the files as** `launch/posts/<channel>.<lang>.md` (e.g. `habr.ru.md`, `zenn.ja.md`, `zhihu.zh.md`, `devto.es.md`).
+- **Timing:** a separate wave on day 2–7, in that audience's morning, not at the HN hour.
 
 ## Newsletters & awesome-lists (long tail, do in week 2)
 
