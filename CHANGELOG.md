@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-18
 - `audit.mjs --help` prints usage; unknown flags now produce a warning instead of being silently ignored.
 - Added `.editorconfig` for consistent formatting.
 - Audit: a score with GitHub checks that could not run is marked *partial* and shows its coverage; `--strict` counts those checks as failed; `--badge` warns on a partial score.
