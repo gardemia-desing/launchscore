@@ -30,7 +30,7 @@ Run the readiness audit from this skill's directory:
 node <this-skill-dir>/scripts/audit.mjs <repo-path>
 ```
 
-It prints a **Launch Score /100** with a per-check breakdown and writes `launch/audit.json`. Show the user the score and the top 3 fixes. Re-run it at the end to show the improvement — the before/after is motivating and shareable.
+It prints a **Launch Score /100** with a per-check breakdown and writes `launch/audit.json`. Show the user the score and the top 3 fixes. The first score is kept in `audit.json` (`firstScore`) and printed on later runs. Re-run it at the end to show the improvement — the before/after is motivating and shareable.
 
 If `gh` is authenticated and the repo has a GitHub remote, the script also checks description, topics, homepage, social preview, releases, good first issues and whether a GitHub Actions badge in the README is red. If not, those checks are marked `skipped`, not failed, and the score is flagged **partial** with the share of checks that ran. Tell the user the score is partial and why; `--strict` counts the checks that could not run as failed.
 
@@ -59,24 +59,26 @@ Load `references/readme-playbook.md` and rewrite the README to its structure. Th
 3. Install/run in ≤ 3 lines, copy-pasteable, that **actually works from a clean machine** — verify it if you can
 4. 3–5 bullet "why" list
 
-Preserve all existing factual content the user still needs (API docs, config) below the fold. Show a diff summary before/after.
+Preserve all existing factual content the user still needs (API docs, config) below the fold, but run the documented commands first: correct claims that are false, and list broken code as launch blockers for the user rather than fixing it unasked. If the project cannot be installed with one command yet, say so: packaging it usually matters more than any wording. Show a diff summary before/after.
 
 ### Phase 4 — Visual assets
 
 Load `references/assets.md`. Produce:
 
-- **Demo** — for a CLI: a VHS tape (`launch/demo.tape`) from `assets/demo.tape`, rendered to `launch/demo.gif` if `vhs` is installed; otherwise give the one-line install + render command. For a web app/UI: a scripted browser recording or a 3–5 frame GIF from screenshots. For a library: a short side-by-side "before/after code" image.
-- **Social preview** (1280×640) — fill `assets/social-preview.html` with the one-liner and render it to `launch/social-preview.png` with whatever headless browser is available (Playwright, Chrome `--headless --screenshot`, or the agent's own browser tool). Tell the user to upload it at *Settings → General → Social preview* (GitHub has no API for it).
+- **Demo** — for a CLI: a VHS tape (`launch/demo.tape`) from `assets/demo.tape`, rendered to `launch/demo.gif` if `vhs` is installed; otherwise render the GIF with `scripts/render.mjs demo` (Chrome/Edge + ffmpeg). Never leave the README pointing at a GIF that does not exist: if neither works, remove the image and tell the user what to install. For a web app/UI: a scripted browser recording or a 3–5 frame GIF from screenshots. For a library: a short side-by-side "before/after code" image.
+- **Social preview** (1280×640) — fill `assets/social-preview.html` with the one-liner and render it to `launch/social-preview.png` with `scripts/render.mjs social` (or Playwright, or the agent's own browser tool). Look at both images yourself before calling them done. Tell the user to upload it at *Settings → General → Social preview* (GitHub has no API for it).
 
 ### Phase 5 — Repo metadata
 
-Propose, then (with approval) apply:
+Write the commands to `launch/metadata.md`, propose them, then (with approval) apply:
 
 ```bash
 gh repo edit --description "<one-liner>" --homepage "<demo or docs url>" --add-topic a,b,c
 ```
 
-Topics: 6–12, mixing broad (`cli`, `ai`, `developer-tools`) and specific (`claude-code`, `mcp`). Also check: LICENSE present, a tagged release exists (`gh release create v0.1.0 --generate-notes`), issues enabled, 3–5 issues labeled `good first issue`.
+Homepage: a live demo, docs or package page. Leave it empty if there is none; a filler link is worth less than the 3 points.
+
+Topics: 6–12, mixing broad (`cli`, `ai`, `developer-tools`) and specific (`claude-code`, `mcp`). Also check: LICENSE present, a tagged release exists (`gh release create v<version> --generate-notes`, with the version from the package metadata), issues enabled, 3–5 issues labeled `good first issue`.
 
 ### Phase 6 — Launch posts
 
@@ -87,7 +89,7 @@ Load `references/channels.md`. For each channel that fits the project's audience
 - Disclose that the poster is the author
 - Fit the channel's hard limits: count the characters of the title (Show HN: 80) instead of guessing
 - Never invent the author's experience or motives: ask, or leave a visible `[YOUR STORY]` placeholder
-- Include a prepared **first comment** where the channel expects one (HN, Product Hunt, Reddit)
+- Include a prepared **first comment** where the channel expects one (Product Hunt, Reddit). For HN give a list of facts only: the user writes that comment
 
 If the project fits readers in another language (RU, JA, ZH, ES, PT), add localized posts as described in the *Localized posts* section of `references/channels.md`: written natively for that community, saved as `launch/posts/<channel>.<lang>.md`, and flagged for a native speaker's review before posting.
 
@@ -96,6 +98,8 @@ Also write `launch/faq.md`: the 8–10 skeptical questions commenters will ask (
 ### Phase 7 — Launch plan
 
 Load `references/launch-plan.md` and write `launch/plan.md`: T-7 days → launch day hour by hour (in the user's timezone — ask or infer) → T+7 days, including the second-wave plan (next release = next launch). Finish by re-running the audit and showing before → after score.
+
+Tell the user what to commit: `README.md`, `launch/demo.gif` and `launch/social-preview.png`. Posts, plan, FAQ and `audit.json` are private drafts: offer to add them to `.gitignore`.
 
 ### After the launch — traffic report
 

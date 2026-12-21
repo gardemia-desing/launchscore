@@ -8,12 +8,12 @@ Write `launch/plan.md` with concrete dates and times in the user's timezone.
 
 - [ ] Launch Score ≥ 80 (`scripts/audit.mjs`)
 - [ ] Quick start tested from a clean clone by 3–5 other people; fix every stumble
-- [ ] v0.1.0 (or v1.0.0) release tagged with notes
+- [ ] Release tagged with notes (the version in the package metadata; v0.1.0 if there is none)
 - [ ] Demo GIF + social preview uploaded
 - [ ] All posts drafted in `launch/posts/`, FAQ in `launch/faq.md`
 - [ ] 3–5 `good first issue`s open
 - [ ] Tell friends/colleagues *the day and time* so they can look at it and leave genuine feedback (not votes)
-- [ ] Pick the slot: Tue–Thu, aligned with the HN window (≈ 8–10 am US Eastern)
+- [ ] Pick the slot: Tue–Thu, aligned with the HN window (≈ 8–10 am US Eastern), not in a holiday week: skip about 20 December – 8 January and big US holidays
 
 ## Launch day
 
@@ -27,6 +27,8 @@ Write `launch/plan.md` with concrete dates and times in the user's timezone.
 | H+3 | Telegram channels / Discords outreach (personal messages) |
 | H+6 | Second Reddit post (different sub, adapted text) |
 | Evening | Post a short update on X: what you learned / fixed from feedback |
+
+Turn the relative times into the user's clock. Far from the US, the evening steps land at night: anything between 23:00 and 08:00 local moves to the next day, and the user goes to sleep.
 
 ## Day 2–7
 

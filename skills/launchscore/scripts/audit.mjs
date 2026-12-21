@@ -183,13 +183,20 @@ ghCheck("topics", 6, "≥ 5 GitHub topics", (g) => {
 });
 
 ghCheck("homepage", 3, "Homepage / demo URL set", (g) =>
-  g.homepageUrl ? { status: "pass", note: g.homepageUrl } : { status: "fail", fix: `gh repo edit ${slug} --homepage <demo-or-docs-url>` });
+  g.homepageUrl ? { status: "pass", note: g.homepageUrl } : { status: "fail", fix: `gh repo edit ${slug} --homepage <demo, docs or package page>` });
 
 ghCheck("social_preview", 6, "Custom social preview image", (g) =>
   g.usesCustomOpenGraphImage ? true : { status: "fail", fix: "Upload a 1280×640 image: repo Settings → General → Social preview." });
 
+// version from the package metadata, so an existing project isn't told to release v0.1.0
+function projectVersion() {
+  const read = (f) => safe(() => readFileSync(join(repo, f), "utf8"), "");
+  return safe(() => JSON.parse(read("package.json")).version, null)
+    ?? (read("pyproject.toml") || read("Cargo.toml")).match(/^version\s*=\s*["']([^"']+)["']/m)?.[1]
+    ?? "0.1.0";
+}
 ghCheck("release", 5, "Tagged release", (g) =>
-  g.latestRelease ? { status: "pass", note: g.latestRelease.tagName } : { status: "fail", fix: `gh release create v0.1.0 -R ${slug} --generate-notes` });
+  g.latestRelease ? { status: "pass", note: g.latestRelease.tagName } : { status: "fail", fix: `gh release create v${projectVersion()} -R ${slug} --generate-notes` });
 
 ghCheck("good_first_issues", 4, "'good first issue' issues open", (g) => {
   if (!g.hasIssuesEnabled) return { status: "fail", fix: "Enable Issues in repo settings." };
@@ -236,17 +243,20 @@ const fixes = checks
   .map((c) => ({ id: c.id, impact: Math.round(c.weight * (1 - scoreOf(c))), fix: c.fix }));
 
 const grade = score >= 90 ? "Ready to launch" : score >= 75 ? "Almost ready" : score >= 50 ? "Needs work" : "Not launch-ready";
+// keep the first score, so "before → after" survives re-runs
+const reportFile = join(repo, "launch", "audit.json");
+const earlier = safe(() => JSON.parse(readFileSync(reportFile, "utf8")), null);
+const firstScore = earlier?.firstScore ?? earlier?.score ?? score;
 const result = {
   // basename only: audit.json may be committed, so never store absolute local paths
   repo: basename(repo), github: slug ?? null, stars: gh?.stargazerCount ?? null, score, grade,
-  strict, partial, coverage,
+  firstScore, strict, partial, coverage,
   skipped: checks.filter((c) => c.status === "skipped").map((c) => c.id),
   checks, topFixes: fixes.slice(0, 5), generatedAt: new Date().toISOString(),
 };
 
 if (write) {
-  const out = join(repo, "launch", "audit.json");
-  safe(() => { mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, JSON.stringify(result, null, 2)); }, null);
+  safe(() => { mkdirSync(dirname(reportFile), { recursive: true }); writeFileSync(reportFile, JSON.stringify(result, null, 2)); }, null);
 }
 
 // shields.io static badge, e.g. ![Launch Score](https://img.shields.io/badge/launch%20score-96%2F100-brightgreen)
@@ -266,6 +276,7 @@ if (flags.has("--badge")) {
   console.log(`\n  🚀 Launch Score\n`);
   console.log(`  ${c(1, `${score}/100`)}  ${bar(score)}  ${grade}${partial ? c(33, `  (partial: ${coverage}% of checks ran)`) : ""}`);
   console.log(`  ${relative(process.cwd(), repo) || basename(repo)}${slug ? `  (github.com/${slug}${gh ? `, ★ ${gh.stargazerCount}` : ""})` : ""}\n`);
+  if (firstScore !== score) console.log(`  First audit: ${firstScore} → now: ${score}\n`);
   for (const ch of checks) {
     const note = ch.note ? c(90, `  ${ch.note}`) : "";
     console.log(`  ${icon[ch.status]} ${ch.label.padEnd(44)} ${String(ch.weight).padStart(2)}pt${note}`);

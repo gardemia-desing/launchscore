@@ -10,9 +10,25 @@ The demo shows **the aha moment** from `launch/positioning.md` — nothing else.
 
 1. Copy `assets/demo.tape` to `launch/demo.tape`, replace the commands.
 2. Render: `vhs launch/demo.tape` (outputs `launch/demo.gif`).
-3. Install if missing: `brew install vhs` · `go install github.com/charmbracelet/vhs@latest` · or `docker run --rm -v $PWD:/vhs ghcr.io/charmbracelet/vhs launch/demo.tape`.
+3. Install if missing (ask first): `brew install vhs` · `winget install charmbracelet.vhs` · `go install github.com/charmbracelet/vhs@latest` · or `docker run --rm -v $PWD:/vhs ghcr.io/charmbracelet/vhs launch/demo.tape`.
+
+### CLI without VHS → `render.mjs`
+
+Needs only Chrome/Edge and `ffmpeg`. Write `launch/demo.json`:
+
+```json
+{ "title": "~/projects/app", "cwd": ".", "steps": [{ "run": "node index.js sample.json", "show": "npx app sample.json", "hold": 3 }] }
+```
+
+```bash
+node <this-skill-dir>/scripts/render.mjs demo launch/demo.json launch/demo.gif
+```
+
+It really runs each `run` command and shows its real output; `show` is only for the installed name of the same command. Colours are kept and the home folder is shown as `~`.
 
 Tips: font size 20–24, width 1200, hide setup with `Hide`/`Show`, `Sleep` 2–3 s on the final result so viewers can read it.
+
+**Look at the finished GIF before using it.** It is public: no user name, home path, token or private data may be visible (tools that print absolute paths are the usual leak). Run the demo from a neutral folder such as `/tmp`.
 
 ### Web app / UI
 
@@ -32,10 +48,10 @@ Before/after outputs of the agent on the same prompt, with and without the skill
 
 Shown when the repo link is shared on X, Slack, Telegram, Discord, LinkedIn. Without it, GitHub shows a generic card.
 
-1. Copy `assets/social-preview.html` to `launch/social-preview.html`; fill `{{NAME}}`, `{{ONE_LINER}}`, `{{COMMAND}}`, colors.
+1. Copy `assets/social-preview.html` to `launch/social-preview.html`; fill `{{NAME}}`, `{{ONE_LINER}}`, `{{COMMAND}}`, `{{OWNER}}`, `{{LICENSE}}`, colors.
 2. Render at exactly 1280×640:
-   - Playwright: `npx playwright screenshot --viewport-size=1280,640 launch/social-preview.html launch/social-preview.png`
-   - Chrome: `chrome --headless --screenshot=launch/social-preview.png --window-size=1280,640 launch/social-preview.html`
+   - Chrome or Edge, any OS: `node <this-skill-dir>/scripts/render.mjs social launch/social-preview.html launch/social-preview.png`
+   - Playwright: `npx playwright screenshot --channel chrome --viewport-size=1280,640 launch/social-preview.html launch/social-preview.png`
    - Or the agent's built-in browser at a 1280×640 viewport.
 3. User uploads it: **repo Settings → General → Social preview → Edit**. (No API exists for this.)
 

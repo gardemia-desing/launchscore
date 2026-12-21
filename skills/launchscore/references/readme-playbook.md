@@ -33,7 +33,7 @@ npx name init          # ≤ 3 lines, copy-paste, works on a clean machine
 ## Examples            (2–4 real use cases, each with code/output)
 ## Comparison          (table vs alternatives — honest, with ✅/➖)
 ## Configuration / API (the reference material, below the fold)
-## Roadmap             (3–6 items; signals the project is alive)
+## Roadmap             (only from the maintainer or open issues; otherwise "Known limits")
 ## Contributing        (link to CONTRIBUTING.md + good first issues)
 ## License
 ```
@@ -42,6 +42,7 @@ npx name init          # ≤ 3 lines, copy-paste, works on a clean machine
 
 - **Show, then tell.** Demo before any paragraph of prose.
 - **The quick start must work.** Broken first command = closed tab. Test it from a fresh clone if at all possible.
+- **Check what you keep.** Run the documented commands and examples. Fix or drop claims that turn out false; report code bugs to the user instead of silently fixing them.
 - **One install path up front.** Put brew/pip/docker alternatives in a collapsed `<details>` block.
 - **Benefits, not features.** "Finds the bug before your reviewer does" beats "AST-based static analysis".
 - **Numbers beat adjectives.** "Cuts tokens by 38% on our benchmark (reproduce: `npm run bench`)".

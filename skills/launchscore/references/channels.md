@@ -45,6 +45,7 @@ A small, invite-only link site focused narrowly on computing. Source: [lobste.rs
 ## X (Twitter)
 
 - **Tweet 1:** the hook + the demo video/GIF attached natively (native video gets far more reach than links). Link in the first reply or at the end, not necessarily tweet 1.
+- **280 characters per tweet** on a free account; a link counts as 23.
 - **Thread (4–7 tweets):** problem → demo → how it works → one surprising detail → link + "it's MIT, PRs welcome".
 - Tag (sparingly) the maintainers of tools you integrate with *only if relevant to them*.
 - Reply to people who share it; quote-tweet good feedback.
@@ -128,6 +129,8 @@ Posting in a reader's own language reaches communities that never see English HN
 ## Post templates
 
 ### Show HN first comment
+
+An outline for the user to write from, not text for the agent to fill in (see *Hacker News* above).
 
 ```
 Hi HN — I'm the author. I built <name> because <specific personal pain, 1–2 sentences>.

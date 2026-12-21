@@ -5,6 +5,11 @@
 - Audit: a quick-start block that starts in the first 90 lines is found even if it ends below them.
 - Audit: `apt`, `dnf`, `yum` and `pacman` installs count as a quick start.
 - Posts: the skill counts title length, never invents the author's story, and leaves the HN first comment for the author to write.
+- New `scripts/render.mjs`: demo GIF without VHS (runs the real commands; needs Chrome/Edge and ffmpeg) and the social preview on any OS.
+- Audit: keeps the first score and prints first → now; the release fix uses the project's own version.
+- Skill: fixes from a full dry run on a real third-party CLI: check documented commands, no filler homepage or invented roadmap, what to commit, no launches in holiday weeks or at night.
+- Audit: recognises underlined headings in `README.rst` (#10, thanks @ImagineNotChetng).
+- Smoke test for the bundled examples (#12, thanks @gardemia-desing), run by CI on every PR.
 
 ## 0.2.0 — 2026-12-18
 - `audit.mjs --help` prints usage; unknown flags now produce a warning instead of being silently ignored.

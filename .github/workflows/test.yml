@@ -25,4 +25,5 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node --check skills/launchscore/scripts/report.mjs
+      - run: node --check skills/launchscore/scripts/render.mjs
       - run: node scripts/test.mjs

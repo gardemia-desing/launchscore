@@ -12,6 +12,7 @@ Thanks for helping! Most useful contributions, in order:
 node skills/launchscore/scripts/audit.mjs .            # run on this repo
 node skills/launchscore/scripts/audit.mjs ../other --json --no-write
 node skills/launchscore/scripts/report.mjs .            # traffic report (needs gh + push access)
+node skills/launchscore/scripts/render.mjs --help        # demo GIF / social preview renderer
 node scripts/test.mjs                                   # smoke test: bundled examples score 21 and 96
 ```
 
