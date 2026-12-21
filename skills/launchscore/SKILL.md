@@ -85,6 +85,8 @@ Load `references/channels.md`. For each channel that fits the project's audience
 - Lead with the problem or the result, not with "I built"
 - Link the repo (or the demo), never ask for upvotes or stars
 - Disclose that the poster is the author
+- Fit the channel's hard limits: count the characters of the title (Show HN: 80) instead of guessing
+- Never invent the author's experience or motives: ask, or leave a visible `[YOUR STORY]` placeholder
 - Include a prepared **first comment** where the channel expects one (HN, Product Hunt, Reddit)
 
 If the project fits readers in another language (RU, JA, ZH, ES, PT), add localized posts as described in the *Localized posts* section of `references/channels.md`: written natively for that community, saved as `launch/posts/<channel>.<lang>.md`, and flagged for a native speaker's review before posting.

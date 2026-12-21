@@ -11,6 +11,7 @@ Universal rules: say you're the author · link the repo/demo · never ask for up
 - **Title:** `Show HN: Name – what it does in plain words` (≤ 80 chars). No superlatives, no emoji, no "I built", no ALL CAPS.
 - **URL:** the GitHub repo (or the live demo if it's the better first impression).
 - **It must be something people can try now** — no waitlists, no signup walls for the core demo.
+- **Written by the user, not the agent:** HN asks people not to post AI-generated comments. Give the user a list of facts for the first comment and for replies, and tell them to write it in their own words.
 - **First comment (post it immediately):** 150–300 words, first person, humble and specific:
   1. why you made it (the personal pain),
   2. how it works technically (HN loves the interesting implementation detail),
