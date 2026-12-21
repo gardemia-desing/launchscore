@@ -45,7 +45,8 @@ function run(cmd, cmdArgs) {
 }
 
 const readmeName = findFile(/^readme(\.(md|markdown|mdx|rst|txt))?$/i);
-const readme = readmeName ? readFileSync(join(repo, readmeName), "utf8") : "";
+// Windows checkouts often have CRLF line endings; normalise so every check sees the same text.
+const readme = readmeName ? readFileSync(join(repo, readmeName), "utf8").replace(/\r\n/g, "\n") : "";
 const lines = readme.split(/\r?\n/);
 const head = (n) => lines.slice(0, n).join("\n");
 
@@ -84,13 +85,16 @@ check("one_liner", 8, "Clear one-liner near the top", () => {
 check("visual", 15, "Demo GIF / image / video above the fold", () => {
   const top = head(40);
   const media = /!\[[^\]]*\]\([^)]+\)|<img\s|<video\s|user-attachments\/assets|\.(gif|png|jpe?g|webp|svg|mp4|webm)\b/i;
+  // an <img> explicitly sized to 200px or less is a logo, not a demo
+  const isSmall = (match, rest) => /^<img/i.test(match) &&
+    [...(rest.match(/^<img[^>]*>/i)?.[0] ?? "").matchAll(/\s(?:width|height)=["']?(\d+)(?:px)?["'\s/>]/gi)].some((m) => Number(m[1]) <= 200);
   // ignore badge-only images (shields etc.)
   const imgs = [...top.matchAll(/(?:!\[[^\]]*\]\(([^)]+)\)|<img[^>]+src=["']([^"']+)["']|<video[^>]+src=["']([^"']+)["'])/gi)]
-    .map((m) => m[1] || m[2] || m[3] || "")
-    .filter((u) => !/shields\.io|badge|badgen|img\.shields|actions\/workflows|codecov|npmjs\.com\/badge/i.test(u));
-  const demos = imgs.filter((u) => !/logo|icon|banner|header|wordmark/i.test(u));
-  if (demos.length) return { status: "pass", note: demos[0] };
-  if (imgs.length) return { status: "warn", score: 0.5, note: imgs[0], fix: "A logo isn't a demo — add a GIF/screenshot of the tool in action under the logo." };
+    .map((m) => ({ url: m[1] || m[2] || m[3] || "", small: isSmall(m[0], top.slice(m.index)) }))
+    .filter(({ url: u }) => !/shields\.io|badge|badgen|img\.shields|actions\/workflows|codecov|npmjs\.com\/badge/i.test(u));
+  const demos = imgs.filter(({ url, small }) => !small && !/logo|icon|banner|header|wordmark/i.test(url));
+  if (demos.length) return { status: "pass", note: demos[0].url };
+  if (imgs.length) return { status: "warn", score: 0.5, note: imgs[0].url, fix: "A logo isn't a demo — add a GIF/screenshot of the tool in action under the logo." };
   if (media.test(top) && /user-attachments/.test(top)) return { status: "pass" };
   const anyLater = /!\[[^\]]*\]\((?![^)]*shields)[^)]+\)|<img\s/i.test(readme);
   return anyLater
@@ -99,9 +103,10 @@ check("visual", 15, "Demo GIF / image / video above the fold", () => {
 });
 
 check("quickstart", 12, "Copy-paste quick start near the top", () => {
-  const top = head(90);
-  const blocks = [...top.matchAll(/```[\w-]*\n([\s\S]*?)```/g)].map((m) => m[1]);
-  const cmd = /(^|\n)\s*(\$\s*)?(npx|npm (i|install)|pnpm|yarn|bunx?|pip3? install|pipx|uvx?|cargo (install|add)|go (install|get)|brew install|docker (run|compose)|curl\s|git clone|deno|gem install|composer require|dotnet add|claude plugin|\/plugin|winget|scoop)/i;
+  // blocks that start in the first 90 lines, even if they end below
+  const limit = head(90).length;
+  const blocks = [...readme.matchAll(/```[^\n`]*\n([\s\S]*?)```/g)].filter((m) => m.index < limit).map((m) => m[1]);
+  const cmd = /(^|\n)\s*(\$\s*)?(npx|npm (i|install)|pnpm|yarn|bunx?|pip3? install|pipx|uvx?|cargo (install|add)|go (install|get)|brew install|(sudo )?(apt(-get)?|dnf|yum) install|(sudo )?pacman -S|docker (run|compose)|curl\s|git clone|deno|gem install|composer require|dotnet add|claude plugin|\/plugin|winget|scoop)/i;
   const hit = blocks.find((b) => cmd.test(b));
   if (hit) {
     const n = hit.split(/\n/).filter((l) => l.trim() && !l.trim().startsWith("#")).length;
