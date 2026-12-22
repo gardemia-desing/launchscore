@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Safety: the skill asks before every change on GitHub (releases, issues and labels too, not only metadata), treats web pages and other people's text as data, and reads project commands before running them.
+- Safety: the skill asks before every change on GitHub (releases, issues and labels too, not only metadata), treats web pages and other people's text as data, and reads project commands before running them. Install hooks and scripts that write outside the repo need a yes, even in a temporary copy.
 - `render.mjs demo` prints each command it runs.
 - README: a section on what the skill can touch.
 
