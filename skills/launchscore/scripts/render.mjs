@@ -125,8 +125,12 @@ pre{margin:0 0 auto;font:21px/1.45 "Cascadia Mono","JetBrains Mono",Menlo,Consol
   writeFileSync(join(tmp, "list.txt"), frames.map(([, sec], i) => `${name(i)}\nduration ${sec}`).join("\n") + `\n${name(frames.length - 1)}\n`);
   const seconds = frames.reduce((sum, [, sec]) => sum + sec, 0);
   mkdirSync(dirname(resolve(output)), { recursive: true });
+  // A GIF has 256 colours and rare ones lose to shades of grey, so a short coloured word would turn grey.
+  // The palette (not the picture) gets a strip with every terminal colour to keep them all.
+  const swatches = [...COLORS, "#ff5f57", "#febc2e", "#28c840"]
+    .map((c, i) => `drawbox=x=${i * 80}:y=ih-80:w=80:h=80:c=0x${c.slice(1)}:t=fill`).join(",");
   const gif = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-i", join(tmp, "list.txt"), "-vf",
-    "fps=12.5,scale=960:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+    `fps=12.5,scale=960:-2:flags=lanczos,split[a][b];[a]pad=iw:ih+80,${swatches},palettegen=stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
     "-t", String(seconds), "-loop", "0", resolve(output)], { encoding: "utf8" });
   if (gif.status !== 0) fail(`ffmpeg could not write the GIF: ${gif.stderr}`);
   console.log(`${output}: ${seconds.toFixed(1)} s, ${Math.round(statSync(output).size / 1024)} KB`);

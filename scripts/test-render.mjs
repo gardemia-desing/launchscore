@@ -28,6 +28,12 @@ expect("gif size", probe(gif, "stream=width,height"), probe(gif, "stream=width,h
 const seconds = Number(probe(gif, "format=duration"));
 expect("gif length", `${seconds} s`, seconds > 6 && seconds < 9);
 
+// the green word is small: it must not be lost to the 256-colour palette
+const rgb = execFileSync("ffmpeg", ["-v", "error", "-sseof", "-0.3", "-i", gif, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], { maxBuffer: 1 << 26 });
+let green = 0;
+for (let i = 0; i < rgb.length; i += 3) if (Math.abs(rgb[i] - 0xa6) < 12 && Math.abs(rgb[i + 1] - 0xe3) < 12 && Math.abs(rgb[i + 2] - 0xa1) < 12) green++;
+expect("coloured text", `${green} green pixels`, green >= 20);
+
 const page = join(out, "social.html"), png = join(out, "social.png");
 const fill = { NAME: "jsonpeek", OWNER: "you", ONE_LINER: "See the shape of any JSON file in one second.", COMMAND: "npx jsonpeek response.json", LICENSE: "MIT" };
 writeFileSync(page, readFileSync(join(skill, "assets", "social-preview.html"), "utf8").replace(/\{\{(\w+)\}\}/g, (m, k) => fill[k] ?? m));
