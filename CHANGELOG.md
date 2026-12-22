@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-22
 - Audit: an `<img>` sized to 200px or less counts as a logo, not a demo (Flask's wordmark used to pass).
 - Audit: a quick-start block that starts in the first 90 lines is found even if it ends below them.
 - Audit: `apt`, `dnf`, `yum` and `pacman` installs count as a quick start.

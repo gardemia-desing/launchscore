@@ -1,7 +1,7 @@
 {
   "name": "launchscore",
   "description": "Launch any repo like a pro: launch-readiness score, README rewrite, demo GIF, social preview, and channel-native posts for Hacker News, Reddit, X and more.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": { "name": "ikooq" },
   "homepage": "https://github.com/ikooq/launchscore",
   "license": "MIT",
