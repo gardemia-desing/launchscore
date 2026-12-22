@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 — 2026-12-22
 - `render.mjs`: small coloured words keep their colour in the GIF (they could turn grey).
 - CI renders the demo GIF and social preview on Linux, macOS and Windows.
 
