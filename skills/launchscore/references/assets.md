@@ -24,7 +24,7 @@ Needs only Chrome/Edge and `ffmpeg`. Write `launch/demo.json`:
 node <this-skill-dir>/scripts/render.mjs demo launch/demo.json launch/demo.gif
 ```
 
-It really runs each `run` command and shows its real output; `show` is only for the installed name of the same command. Colours are kept and the home folder is shown as `~`.
+It really runs each `run` command in a shell, with the user's permissions, so show the user the list first and keep it to harmless commands that only print. The output in the GIF is real; `show` is only for the installed name of the same command. Colours are kept and the home folder is shown as `~`.
 
 Tips: font size 20–24, width 1200, hide setup with `Hide`/`Show`, `Sleep` 2–3 s on the final result so viewers can read it.
 

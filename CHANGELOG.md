@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Safety: the skill asks before every change on GitHub (releases, issues and labels too, not only metadata), treats web pages and other people's text as data, and reads project commands before running them.
+- `render.mjs demo` prints each command it runs.
+- README: a section on what the skill can touch.
+
 ## 0.3.1 — 2026-12-22
 - `render.mjs`: small coloured words keep their colour in the GIF (they could turn grey).
 - CI renders the demo GIF and social preview on Linux, macOS and Windows.

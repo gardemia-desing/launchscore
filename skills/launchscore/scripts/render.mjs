@@ -88,6 +88,7 @@ async function demo() {
   const prompt = '<span class="p">$</span> ', cursor = '<span class="cur"></span>';
   let done = "";
   scene.steps.forEach((step, i) => {
+    console.log(`Running: ${step.run}`);
     const r = spawnSync(step.run, { shell: true, cwd: resolve(scene.cwd ?? "."), encoding: "utf8", timeout: 60000,
       env: { ...process.env, FORCE_COLOR: "1", CLICOLOR_FORCE: "1", PYTHONIOENCODING: "utf-8" } });
     if (r.status !== 0 && !step.allowFail) fail(`Step ${i + 1} failed (${r.error?.code ?? `exit ${r.status}`}): ${step.run}\n${clean(r.stderr || r.stdout || "")}`);
