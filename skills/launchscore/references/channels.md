@@ -198,3 +198,32 @@ Fill in every `<…>`; keep the technical part the longest section.
 ---
 <ツール名>はMITライセンスで公開しています: <リポジトリのURL>
 ```
+
+### dev.to / Hashnode tutorial outline
+
+Fill in every `<…>`; publish in week 1–2, after launch day. When cross-posting the same article to both, set the canonical URL on the copy to the original post so search engines don't treat it as a duplicate.
+
+```
+Title: How to <do X> with <name> in <N> minutes
+Tags: <language>, <topic>, opensource
+
+<GIF or screenshot of the result, near the top>
+
+## The problem
+<The pain this solves, in 2–3 sentences. Say you're the author.>
+
+## Step by step
+1. Install: `<one install command>`
+2. <First step, with the exact command or code>
+3. <Next step, until the reader sees the result>
+
+## How it works
+<The interesting idea behind it, in a short paragraph.>
+
+## Limits
+<What it doesn't do yet, honestly, in 1–2 bullets.>
+
+---
+<name> is open source (<license>): <repo link>
+Issues and PRs are welcome — especially <specific feedback wanted>.
+```
